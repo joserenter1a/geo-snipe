@@ -90,9 +90,12 @@ Dailies index into this list, so **regenerating it changes future daily puzzles*
 
 ## Deploying
 
-`npm run build` outputs a static site in `dist/`. The plan is **Cloudflare Pages**: connect this repo with
-build command `npm run build` and output directory `dist`. It's free with unlimited bandwidth, and Workers + D1
-can host the duel/leaderboard backend later. Netlify, Vercel or GitHub Pages work too.
+Hosted on **Vercel**. `vercel.json` pins the build (`npm run build` → `dist/`) and caches the hashed
+files in `dist/assets/` for a year. The game uses hash routing, so no rewrite rules are needed.
+
+- **Setup (once):** on vercel.com, *Add New → Project*, import this GitHub repo, and deploy. The settings come from `vercel.json`.
+- **After that:** every push to `master` deploys to production, and every other branch gets its own preview URL (handy for testing on a phone over `https`).
+- **From the command line instead:** `npx vercel` (preview) or `npx vercel --prod`.
 
 ## Roadmap
 
