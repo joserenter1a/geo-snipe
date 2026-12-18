@@ -1,2 +1,2 @@
 /** Working title: rename freely. */
-export const APP_NAME = "Pin Drop";
+export const APP_NAME = "Geo Snipe";

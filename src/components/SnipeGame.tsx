@@ -68,7 +68,7 @@ export function SnipeGame({ region, game, targets, initialResults, onResults, on
   }
 
   function shoot(at: { lat: number; lon: number }, firedAt: number) {
-    const result = scoreGuess(target, shotCity(at.lat, at.lon));
+    const result = scoreGuess(target, shotCity(at.lat, at.lon), region.scale);
     const clockMs = clockSeconds * 1000;
     const elapsed = clockMs - (deadline - firedAt);
     // Auto-fire at the buzzer earns nothing for speed.
@@ -122,7 +122,7 @@ export function SnipeGame({ region, game, targets, initialResults, onResults, on
           focus={focus}
           snipe={
             deadline
-              ? { target: target.label, swayMiles: SWAY_MILES[mode], deadline, onShot: shoot, onTimeout: timeUp }
+              ? { target: target.label, swayMiles: SWAY_MILES[mode] * region.scale, deadline, onShot: shoot, onTimeout: timeUp }
               : undefined
           }
         />
@@ -177,10 +177,10 @@ export function SnipeGame({ region, game, targets, initialResults, onResults, on
         {phase === "summary" && !duel && (
           <Summary
             results={results}
-            title={`City Snipe · ${modeLabel}`}
+            title={`City Snipe · ${region.short} · ${modeLabel}`}
             describe={(r) => (r.timedOut ? "⏱ time's up" : "shot landed")}
             max={maxTotal("snipe")}
-            share={daily && { title: `${APP_NAME} City Snipe #${dailyNumber(daily.dateKey)}` }}
+            share={daily && { title: `${APP_NAME} ${region.short} City Snipe #${dailyNumber(daily.dateKey)}` }}
             actions={
               !daily && (
                 <div className="actions">

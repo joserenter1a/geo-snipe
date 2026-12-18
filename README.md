@@ -3,7 +3,7 @@
 A map game: a blank US map with no borders, no labels, just the coastline. Find cities on it,
 scored by how many miles off you are. Mobile-first, playable on desktop.
 
-> The in-game working title is still **Pin Drop** (`APP_NAME` in `src/config.ts`).
+> The app is called **Geo Snipe** (`APP_NAME` in `src/config.ts`); **Pin Drop** is the name of one of its game modes.
 
 ## Game modes
 
@@ -61,11 +61,12 @@ sheet on plain `http`, so **Share result** falls back to copying. It works prope
 src/
   game/         Game logic with no UI: scoring, puzzles (seeded dailies), sway/inertia physics,
                 duel bots, storage. Unit-tested; reusable on a server later.
-  regions/      Pluggable map regions (US today): outline, projection, city tiers.
+  regions/      Map regions (US, World): outline, projection, city tiers, distance scale.
   components/   React UI: Home (landing), SnipeGame, DuelUi, Game (Pin Drop), MapView, ScopeOverlay…
   fx/           Sound, confetti, ratings and grades, count-up animations.
   data/         cities-us.json (generated), US state names.
-scripts/        build-cities.mjs: GeoNames → cities-us.json.
+scripts/        build-cities.mjs: GeoNames → cities-us.json. build-world-cities.mjs and
+                build-world-map.mjs: the Global map's cities and outline.
 ```
 
 ## Tuning
@@ -86,7 +87,14 @@ scripts/        build-cities.mjs: GeoNames → cities-us.json.
 1. Download and unzip https://download.geonames.org/export/dump/cities5000.zip
 2. `npm run build:cities -- /path/to/cities5000.txt`
 
-Dailies index into this list, so **regenerating it changes future daily puzzles**.
+The Global map uses `src/data/cities-world.json` (places with 50,000+ people, from `cities15000`)
+and a simplified world-atlas outline, `src/data/world-land.json`:
+
+1. Download and unzip https://download.geonames.org/export/dump/cities15000.zip
+2. `npm run build:world-cities -- /path/to/cities15000.txt`
+3. `npm run build:world-map` (only needed if the outline's simplification changes)
+
+Dailies index into these lists, so **regenerating them changes future daily puzzles**.
 
 ## Deploying
 

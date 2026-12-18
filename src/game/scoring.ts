@@ -1,9 +1,13 @@
 export const MAX_SCORE = 5000;
-/** Score falls to ~37% of max at this distance: 100 mi ≈ 4,094, 500 mi ≈ 1,839, 1,000 mi ≈ 677. */
+/**
+ * Score falls to ~37% of max at this distance: 100 mi ≈ 4,094, 500 mi ≈ 1,839, 1,000 mi ≈ 677.
+ * That's on the US map; bigger maps stretch it by their region's `scale`.
+ */
 export const DISTANCE_SCALE_MILES = 500;
 
-export function scoreForDistance(miles: number): number {
-  return Math.round(MAX_SCORE * Math.exp(-miles / DISTANCE_SCALE_MILES));
+/** `scale`: the region's distance multiplier (US 1, Global 3). */
+export function scoreForDistance(miles: number, scale = 1): number {
+  return Math.round(MAX_SCORE * Math.exp(-miles / (DISTANCE_SCALE_MILES * scale)));
 }
 
 /** Emoji square for the share text. */
