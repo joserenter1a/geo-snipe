@@ -44,7 +44,7 @@ npm run dev        # http://localhost:5173, also served on your LAN for phone te
 | `npm test` | Run the unit tests (Vitest) |
 | `npm run build:cities -- <cities5000.txt>` | Rebuild the city list (see below) |
 
-Testing on a phone over the LAN (`http://192.168.x.x:5173`) works, but browsers block the share
+Testing on a phone over the LAN works, but browsers block the share
 sheet on plain `http`, so **Share result** falls back to copying. It works properly once deployed on `https`.
 
 ## Tech stack
