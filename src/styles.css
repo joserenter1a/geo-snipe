@@ -788,10 +788,17 @@ header {
   line-height: 1;
   animation: slam 0.55s cubic-bezier(0.2, 1.5, 0.4, 1) both;
 }
-.logo span { font-style: normal; display: inline-block; animation: logo-pin 2.4s ease-in-out 0.6s infinite; }
+/* Logo mark: the scope locks onto the pin, then the pin hops now and then. */
+.logo-mark { width: 1.1em; height: 1.1em; vertical-align: -0.2em; margin-right: 0.04em; overflow: visible; }
+.logo-mark .logo-scope { transform-origin: 32px 30px; animation: logo-lock 0.7s cubic-bezier(0.2, 1.4, 0.4, 1) 0.15s both; }
+.logo-mark .logo-pin { transform-origin: 32px 50px; animation: logo-pin 2.4s ease-in-out 0.9s infinite; }
+@keyframes logo-lock {
+  from { transform: scale(1.6) rotate(-45deg); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
 @keyframes logo-pin {
   0%, 60%, 100% { transform: translateY(0); }
-  70% { transform: translateY(-10px) rotate(-8deg); }
+  70% { transform: translateY(-6px) rotate(-8deg); }
   80% { transform: translateY(0) scale(1.1, 0.9); }
 }
 .tagline { margin: 6px 0 0; color: var(--muted); font-weight: 600; }
@@ -974,8 +981,24 @@ header {
   color: var(--muted);
 }
 .segmented button.active { background: var(--panel); color: var(--ink); box-shadow: 0 1px 3px var(--shadow); }
+/* In-game header: which map this game is on. */
+.region-tag {
+  flex-shrink: 0;
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: var(--chip);
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+/* Global / US map picker at the top of the menu: every mode below plays on the picked map. */
+.region-picker { align-self: center; }
+.region-picker button { padding: 9px 22px; font-size: 1rem; }
 .credits { text-align: center; margin: 0; }
 .credits a { color: inherit; }
+.byline { text-align: center; margin: -6px 0 0; font-size: 0.9rem; font-weight: 700; color: var(--muted); }
+.byline a { color: var(--ink); text-decoration-thickness: 2px; text-underline-offset: 3px; }
 
 /* In-game header: back · mode name · sound · help. */
 .back-btn { font-size: 1.6rem; font-weight: 600; line-height: 1; padding-bottom: 3px; }

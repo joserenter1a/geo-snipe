@@ -68,7 +68,8 @@ export function GuessInput({ cities, onGuess }: Props) {
               onPointerEnter={() => setActive(i)}
             >
               <span className="city">{c.name}</span>
-              <span className="admin">{c.admin}</span>
+              {/* The label's tail: "IL" on the US map, "France" on the world map. */}
+              <span className="admin">{c.label.slice(c.name.length + 2)}</span>
             </li>
           ))}
         </ul>

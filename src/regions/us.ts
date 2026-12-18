@@ -3,9 +3,8 @@ import { feature } from "topojson-client";
 import type { GeometryCollection, Topology } from "topojson-specification";
 import nationTopo from "us-atlas/nation-10m.json";
 import rows from "../data/cities-us.json";
-import { buildCities, type City, type CityRow } from "../game/cities";
+import { buildCities, distinctCities, type City, type CityRow } from "../game/cities";
 import type { Region } from "./types";
-import { haversineMiles } from "../geo/distance";
 import { US_STATES } from "../data/us-states";
 
 const WIDTH = 975;
@@ -43,19 +42,6 @@ const invert = (p: [number, number]) => {
   return ll ? { lat: ll[1], lon: ll[0] } : null;
 };
 
-/**
- * One city per area, biggest first: a city within `minMiles` of a bigger one already kept is
- * skipped, so suburbs like Gilbert, AZ (next to Phoenix) don't count as cities of their own.
- */
-function distinctCities(pool: City[], minPop: number, minMiles: number): City[] {
-  const kept: City[] = [];
-  for (const c of pool) {
-    if (c.pop < minPop) break;
-    if (kept.every((k) => haversineMiles(k, c) >= minMiles)) kept.push(c);
-  }
-  return kept;
-}
-
 const distinct = distinctCities(targets, 25_000, 25);
 const major = distinct.filter((c) => c.pop >= 150_000);
 
@@ -64,6 +50,10 @@ const between = (min: number, max = Infinity) => (c: City) => c.pop >= min && c.
 export const us: Region = {
   id: "us",
   name: "United States",
+  short: "US",
+  icon: "🇺🇸",
+  scale: 1,
+  heroCities: ["Seattle, WA", "Denver, CO", "Chicago, IL", "Atlanta, GA", "New York City, NY"],
   width: WIDTH,
   height: HEIGHT,
   landPath: geoPath(projection)(land) ?? "",

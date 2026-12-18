@@ -51,7 +51,7 @@ interface Match {
 function newMatch(region: Region, bot: Bot): Match {
   const seed = randomSeed();
   const targets = duelTargets(region, seed);
-  return { id: seed, bot, targets, botRounds: botRounds(bot, targets, DUEL_CLOCK_MS) };
+  return { id: seed, bot, targets, botRounds: botRounds(bot, targets, DUEL_CLOCK_MS, Math.random, region.scale) };
 }
 
 type Stage = "name" | "matching" | "versus" | "playing";

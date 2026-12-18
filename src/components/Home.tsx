@@ -1,9 +1,11 @@
 import type { CSSProperties } from "react";
-import type { Region } from "../regions/types";
+import type { Region, RegionId } from "../regions/types";
+import { REGIONS } from "../regions";
 import type { Route } from "../App";
 import { ROUNDS, type SnipeDifficulty } from "../game/puzzle";
 import { fmt } from "../format";
-import { APP_NAME } from "../config";
+import { APP_NAME, AUTHOR_NAME, AUTHOR_URL } from "../config";
+import { LogoMark } from "./LogoMark";
 import type { ThemePref } from "../theme";
 import { reducedMotion } from "../fx/useCountUp";
 
@@ -15,6 +17,9 @@ export interface DailyStatus {
 }
 
 interface Props {
+  /** The picked map; `region` is null while it loads. */
+  regionId: RegionId;
+  onRegion(id: RegionId): void;
   region: Region | null;
   snipeDaily: DailyStatus | null;
   pinDaily: DailyStatus | null;
@@ -49,9 +54,23 @@ export function Home(props: Props) {
     <main className="home">
       <div className="home-head">
         <h1 className="logo">
-          <span aria-hidden>📍</span> {APP_NAME}
+          <LogoMark className="logo-mark" /> {APP_NAME}
         </h1>
         <p className="tagline">How well do you know the map?</p>
+      </div>
+
+      <div className="segmented region-picker" role="radiogroup" aria-label="Map">
+        {REGIONS.map((r) => (
+          <button
+            key={r.id}
+            role="radio"
+            aria-checked={props.regionId === r.id}
+            className={props.regionId === r.id ? "active" : undefined}
+            onClick={() => props.onRegion(r.id)}
+          >
+            <span aria-hidden>{r.icon}</span> {r.short}
+          </button>
+        ))}
       </div>
 
       <section className="marquee" aria-labelledby="marquee-title">
@@ -141,7 +160,11 @@ export function Home(props: Props) {
         </div>
       </footer>
       <p className="credits muted small">
-        City data © <a href="https://www.geonames.org/" target="_blank" rel="noreferrer">GeoNames</a> (CC BY 4.0)
+        City data © <a href="https://www.geonames.org/" target="_blank" rel="noreferrer">GeoNames</a> (CC BY 4.0) ·
+        World map from <a href="https://www.naturalearthdata.com/" target="_blank" rel="noreferrer">Natural Earth</a>
+      </p>
+      <p className="byline">
+        Created by <a href={AUTHOR_URL} target="_blank" rel="noreferrer">{AUTHOR_NAME}</a>
       </p>
     </main>
   );
@@ -153,8 +176,6 @@ function dailyLabel(daily: DailyStatus | null) {
   return `✓ ${fmt(daily.total)} · ${daily.grade}`;
 }
 
-/** Cities the featured animation "snipes", in order. */
-const HERO_CITIES = ["Seattle, WA", "Denver, CO", "Chicago, IL", "Atlanta, GA", "New York City, NY"];
 /** Seconds per city: glide to it, settle, fire, hold. */
 const SEG = 1.8;
 const MOVE = 0.9;
@@ -166,7 +187,8 @@ const FIRE = 1.15;
  */
 function SnipeHero({ region }: { region: Region | null }) {
   if (!region) return <div className="hero-map hero-map-loading" />;
-  const pts = HERO_CITIES.map((l) => region.byLabel.get(l))
+  // Cities the animation "snipes", in order.
+  const pts = region.heroCities.map((l) => region.byLabel.get(l))
     .map((c) => (c ? region.project(c) : null))
     .filter((p): p is [number, number] => !!p);
   const n = pts.length;
@@ -186,7 +208,12 @@ function SnipeHero({ region }: { region: Region | null }) {
   const still = reducedMotion();
 
   return (
-    <svg className="hero-map" viewBox={`0 0 ${region.width} ${region.height}`} aria-hidden>
+    <svg
+      className="hero-map"
+      viewBox={`0 0 ${region.width} ${region.height}`}
+      style={{ aspectRatio: `${region.width} / ${region.height}` }}
+      aria-hidden
+    >
       <path className="land" d={region.landPath} />
       {pts.map(([x, y], i) => {
         const s = (i * SEG + FIRE) / D;

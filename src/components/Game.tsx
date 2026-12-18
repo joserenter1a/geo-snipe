@@ -37,7 +37,7 @@ export function Game({ region, targets, initialResults, onResults, daily, onPlay
   }, [phase, results.length]);
 
   function guess(city: City) {
-    const next = [...results, scoreGuess(targets[results.length], city)];
+    const next = [...results, scoreGuess(targets[results.length], city, region.scale)];
     setResults(next);
     onResults(next);
     setPhase("reveal");
@@ -92,9 +92,9 @@ export function Game({ region, targets, initialResults, onResults, daily, onPlay
         {phase === "summary" && (
           <Summary
             results={results}
-            title={daily ? `Daily #${dailyNumber(daily.dateKey)}` : "Practice"}
+            title={`${region.short} · ${daily ? `Daily #${dailyNumber(daily.dateKey)}` : "Practice"}`}
             describe={(r) => `you said ${r.guess.label}`}
-            share={daily && { title: `${APP_NAME} #${dailyNumber(daily.dateKey)}` }}
+            share={daily && { title: `${APP_NAME} ${region.short} Pin Drop #${dailyNumber(daily.dateKey)}` }}
             actions={!daily && <button className="primary wide" onClick={onPlayAgain}>Play again</button>}
           />
         )}

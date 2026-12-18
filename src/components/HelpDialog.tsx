@@ -1,9 +1,11 @@
 import { useEffect, useRef } from "react";
-import { MAX_SCORE } from "../game/scoring";
+import { MAX_SCORE, scoreForDistance } from "../game/scoring";
 import { ROUNDS } from "../game/puzzle";
 import { fmt } from "../format";
 
-export function HelpDialog({ open, onClose }: { open: boolean; onClose(): void }) {
+/** `scale`: the current map's distance multiplier (scores are spelled out for that map). */
+export function HelpDialog({ open, onClose, scale = 1 }: { open: boolean; onClose(): void; scale?: number }) {
+  const [near, far] = [100 * scale, 500 * scale];
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     const d = ref.current;
@@ -19,10 +21,13 @@ export function HelpDialog({ open, onClose }: { open: boolean; onClose(): void }
         <li>A pin drops somewhere on a blank map. Pinch or scroll to zoom in.</li>
         <li>Name the city you think it is. You get <strong>one guess</strong>.</li>
         <li>
-          Closer is better: an exact hit scores {fmt(MAX_SCORE)}, 100 miles off about 4,100,
-          500 miles off about 1,800.
+          Closer is better: an exact hit scores {fmt(MAX_SCORE)}, {fmt(near)} miles off about{" "}
+          {fmt(Math.round(scoreForDistance(near, scale) / 100) * 100)}, {fmt(far)} miles off about{" "}
+          {fmt(Math.round(scoreForDistance(far, scale) / 100) * 100)}.
+          {scale > 1 && " (The Global map is bigger, so misses count for less.)"}
         </li>
         <li>{ROUNDS} cities per game, getting smaller as you go. Chain great guesses for a 🔥 streak.</li>
+        <li>Pick <strong>🌍 Global</strong> or <strong>🇺🇸 US</strong> at the top of the menu: every mode works on both maps.</li>
         <li><strong>Daily</strong> is the same for everyone and resets at midnight. <strong>Practice</strong> is unlimited.</li>
         <li>
           <strong>City Snipe</strong> flips it: we name a city, you hold on the map to aim through a scope and
@@ -33,7 +38,7 @@ export function HelpDialog({ open, onClose }: { open: boolean; onClose(): void }
       <p className="muted small">
         City data ©{" "}
         <a href="https://www.geonames.org/" target="_blank" rel="noreferrer">GeoNames</a>, CC BY 4.0.
-        Map outline from US Census Bureau via us-atlas.
+        US map outline from US Census Bureau via us-atlas; world map from Natural Earth via world-atlas.
       </p>
       <form method="dialog">
         <button className="primary wide">Let's play</button>

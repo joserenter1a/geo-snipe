@@ -14,9 +14,10 @@ export interface RoundResult {
   timedOut?: boolean;
 }
 
-export function scoreGuess(target: City, guess: City): RoundResult {
+/** `scale`: the region's distance multiplier (see Region.scale). */
+export function scoreGuess(target: City, guess: City, scale = 1): RoundResult {
   const miles = haversineMiles(target, guess);
-  return { target, guess, miles, score: scoreForDistance(miles) };
+  return { target, guess, miles, score: scoreForDistance(miles, scale) };
 }
 
 export function totalScore(results: RoundResult[]): number {

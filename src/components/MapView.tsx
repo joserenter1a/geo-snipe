@@ -432,7 +432,7 @@ export function MapView({ region, markers, focus, showHint, snipe }: Props) {
         viewBox={`0 0 ${W} ${H}`}
         preserveAspectRatio="xMidYMid meet"
         role="img"
-        aria-label={`Blank map of the ${region.name} with a pin`}
+        aria-label={`Blank map of the ${region.name}`}
         style={{ "--u": 1 / k } as CSSProperties}
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
@@ -654,17 +654,27 @@ function Impact({ u, tone }: { u: (px: number) => number; tone: Rating["tone"] }
 function Label({ at, text, k, width, strong }: {
   at: [number, number]; text: string; k: number; width: number; strong?: boolean;
 }) {
-  // Flip to the left of the pin when the text would run off the right edge.
+  // Right of the pin; left of it when that would run off the right edge; centered above it
+  // (kept on the map) when it fits on neither side, as long world labels can on a phone.
   const approxWidth = (text.length * (strong ? 15 : 13) * 0.6 + 14) / k;
-  const nearRight = at[0] + approxWidth > width;
+  const fitsRight = at[0] + approxWidth <= width;
+  const fitsLeft = at[0] - approxWidth >= 0;
+  const side = fitsRight ? "right" : fitsLeft ? "left" : "above";
+  const half = approxWidth / 2;
+  const x =
+    side === "right"
+      ? at[0] + 14 / k
+      : side === "left"
+        ? at[0] - 14 / k
+        : Math.min(width - half, Math.max(half, at[0]));
   return (
     <text
       className={strong ? "map-label strong" : "map-label"}
-      x={at[0] + (nearRight ? -14 : 14) / k}
-      y={at[1] - 12 / k}
+      x={x}
+      y={at[1] - (side === "above" ? 22 : 12) / k}
       fontSize={(strong ? 15 : 13) / k}
       strokeWidth={4 / k}
-      textAnchor={nearRight ? "end" : "start"}
+      textAnchor={side === "right" ? "start" : side === "left" ? "end" : "middle"}
     >
       {text}
     </text>

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
-import { loadRegion } from "./regions";
-import type { Region } from "./regions/types";
+import { REGIONS, isRegionId, loadRegion } from "./regions";
+import type { Region, RegionId } from "./regions/types";
 import {
   ROUNDS,
   dailyNumber,
@@ -13,7 +13,7 @@ import {
 } from "./game/puzzle";
 import { randomSeed } from "./game/random";
 import { totalScore, type RoundResult, maxTotal } from "./game/round";
-import { loadDaily, saveDaily } from "./game/storage";
+import { getText, loadDaily, saveDaily, setText } from "./game/storage";
 import { gradeTotal } from "./fx/rating";
 import { useTheme } from "./theme";
 import { Game } from "./components/Game";
@@ -29,6 +29,11 @@ export type Route = "home" | "snipe-daily" | "snipe" | "duel" | "daily" | "pract
 const ROUTES: Route[] = ["home", "snipe-daily", "snipe", "duel", "daily", "practice"];
 
 export function App() {
+  // The map every mode plays on (Global or US), remembered between visits.
+  const [regionId, setRegionId] = useState<RegionId>(() => {
+    const saved = getText("region");
+    return isRegionId(saved) ? saved : "us";
+  });
   const [region, setRegion] = useState<Region | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [route, navigate] = useRoute();
@@ -57,8 +62,27 @@ export function App() {
   }, []);
 
   useEffect(() => {
-    loadRegion("us").then(setRegion, (e) => setError(String(e)));
-  }, []);
+    let current = true;
+    setRegion(null);
+    setError(null);
+    loadRegion(regionId).then(
+      (r) => current && setRegion(r),
+      (e) => current && setError(String(e)),
+    );
+    return () => {
+      current = false;
+    };
+  }, [regionId]);
+
+  /** Switch maps. Unlimited games in progress belong to the old map, so they start over. */
+  function pickRegion(id: RegionId) {
+    if (id === regionId) return;
+    setText("region", id);
+    setRegionId(id);
+    setPracticeResults([]);
+    setPracticeSeed(randomSeed());
+    newSnipe(null);
+  }
 
   // Both dailies re-read saved progress whenever the route changes (e.g. back on the menu).
   const pinDaily = useMemo(() => {
@@ -103,7 +127,7 @@ export function App() {
 
   const overlays = (
     <>
-      <HelpDialog open={helpOpen} onClose={() => setHelpOpen(false)} />
+      <HelpDialog open={helpOpen} onClose={() => setHelpOpen(false)} scale={region?.scale} />
       <ConfettiCanvas />
     </>
   );
@@ -112,6 +136,8 @@ export function App() {
     return (
       <div className="app">
         <Home
+          regionId={regionId}
+          onRegion={pickRegion}
           region={region}
           snipeDaily={status(snipeDaily?.results, "snipe")}
           pinDaily={status(pinDaily?.results, "pin")}
@@ -134,6 +160,7 @@ export function App() {
     );
   }
 
+  const regionTag = REGIONS.find((r) => r.id === regionId)!;
   const title = {
     "snipe-daily": `🎯 Daily Snipe #${dailyNumber(dateKey)}`,
     snipe: `🎯 City Snipe${snipeDifficulty ? ` · ${DIFFICULTY_LABEL[snipeDifficulty]}` : ""}`,
@@ -147,6 +174,10 @@ export function App() {
       <header>
         <button className="icon back-btn" aria-label="Back to menu" onClick={() => navigate("home")}>‹</button>
         <h1 className="screen-title">{title}</h1>
+        {/* Just the flag: the mode name needs the room on phones. */}
+        <span className="region-tag" role="img" aria-label={`${regionTag.short} map`} title={`${regionTag.short} map`}>
+          {regionTag.icon}
+        </span>
         <button className="icon" aria-label={muted ? "Turn sound on" : "Mute"} onClick={() => setMuted(!muted)}>
           {muted ? "🔇" : "🔊"}
         </button>
@@ -158,7 +189,7 @@ export function App() {
 
       {region && snipeDaily && route === "snipe-daily" && (
         <SnipeGame
-          key={`snipe-daily:${dateKey}`}
+          key={`snipe-daily:${region.id}:${dateKey}`}
           region={region}
           game={{ dateKey }}
           targets={snipeDaily.targets}
@@ -170,7 +201,7 @@ export function App() {
       {region && route === "snipe" && !snipe && <SnipeSetup region={region} onPick={newSnipe} />}
       {region && route === "snipe" && snipe && snipeDifficulty && (
         <SnipeGame
-          key={`snipe:${snipeSeed}`}
+          key={`snipe:${region.id}:${snipeSeed}`}
           region={region}
           game={{ difficulty: snipeDifficulty }}
           targets={snipe}
@@ -181,11 +212,11 @@ export function App() {
         />
       )}
 
-      {region && route === "duel" && <DuelScreen region={region} />}
+      {region && route === "duel" && <DuelScreen key={region.id} region={region} />}
 
       {region && pinDaily && route === "daily" && (
         <Game
-          key={`daily:${dateKey}`}
+          key={`daily:${region.id}:${dateKey}`}
           region={region}
           targets={pinDaily.targets}
           initialResults={pinDaily.results}
@@ -195,7 +226,7 @@ export function App() {
       )}
       {region && practice && route === "practice" && (
         <Game
-          key={`practice:${practiceSeed}`}
+          key={`practice:${region.id}:${practiceSeed}`}
           region={region}
           targets={practice}
           initialResults={practiceResults}
