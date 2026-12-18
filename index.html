@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
+    <meta name="theme-color" content="#d6e6f0" />
+    <script>
+      // Apply light/dark before first paint (no flash). Mirrors src/theme.ts.
+      (function () {
+        var pref = null;
+        try { pref = localStorage.getItem("pindrop:v1:theme"); } catch (e) {}
+        var dark = pref === "dark" || (pref !== "light" && matchMedia("(prefers-color-scheme: dark)").matches);
+        document.documentElement.dataset.theme = dark ? "dark" : "light";
+        document.querySelector('meta[name="theme-color"]').setAttribute("content", dark ? "#0f1a24" : "#d6e6f0");
+      })();
+    </script>
+    <link rel="icon" href="/pin.svg" type="image/svg+xml" />
+    <title>Pin Drop</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
