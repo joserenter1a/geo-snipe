@@ -997,6 +997,8 @@ header {
 .region-picker button { padding: 9px 22px; font-size: 1rem; }
 .credits { text-align: center; margin: 0; }
 .credits a { color: inherit; }
+.byline { text-align: center; margin: -6px 0 0; font-size: 0.9rem; font-weight: 700; color: var(--muted); }
+.byline a { color: var(--ink); text-decoration-thickness: 2px; text-underline-offset: 3px; }
 
 /* In-game header: back · mode name · sound · help. */
 .back-btn { font-size: 1.6rem; font-weight: 600; line-height: 1; padding-bottom: 3px; }

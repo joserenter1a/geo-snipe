@@ -4,7 +4,7 @@ import { REGIONS } from "../regions";
 import type { Route } from "../App";
 import { ROUNDS, type SnipeDifficulty } from "../game/puzzle";
 import { fmt } from "../format";
-import { APP_NAME } from "../config";
+import { APP_NAME, AUTHOR_NAME, AUTHOR_URL } from "../config";
 import { LogoMark } from "./LogoMark";
 import type { ThemePref } from "../theme";
 import { reducedMotion } from "../fx/useCountUp";
@@ -162,6 +162,9 @@ export function Home(props: Props) {
       <p className="credits muted small">
         City data © <a href="https://www.geonames.org/" target="_blank" rel="noreferrer">GeoNames</a> (CC BY 4.0) ·
         World map from <a href="https://www.naturalearthdata.com/" target="_blank" rel="noreferrer">Natural Earth</a>
+      </p>
+      <p className="byline">
+        Created by <a href={AUTHOR_URL} target="_blank" rel="noreferrer">{AUTHOR_NAME}</a>
       </p>
     </main>
   );
