@@ -29,10 +29,10 @@
 - The server must pick targets and score guesses, so players can't cheat. The game logic in `src/game/` has no UI code and can be reused there.
 - Leaderboards go on the landing page (`src/components/Home.tsx`), which has a "High scores · coming soon" placeholder section for them.
 
-## Later: world expansion
-- Regions are pluggable (`src/regions/`): add an outline, projection, city list and target tiers per country/world.
-- `scripts/build-cities.mjs` already reads the worldwide GeoNames dump; drop the US filter.
-- Search already ignores accents; GeoNames alternate names can improve matching.
+## World expansion
+- [x] Global map (`src/regions/world.ts`): every mode plays on Global or US, picked at the top of the menu. Distances (scoring, scope sway, bot misses) stretch ×3 on the world map.
+- [ ] More regions (single countries) plug in the same way: outline, projection, city list, target tiers.
+- [ ] Search could also match GeoNames alternate names (e.g. "Munich" / "München") and country codes.
 
 ## Later: growth and monetization (parked)
 

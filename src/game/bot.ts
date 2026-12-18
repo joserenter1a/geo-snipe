@@ -71,17 +71,20 @@ export function randomBot(rng: () => number = Math.random, avoidName?: string): 
   return { name, avatar: pick(AVATARS, rng), skill };
 }
 
-/** Roll the bot's shots for a whole duel. */
-export function botRounds(bot: Bot, targets: City[], clockMs: number, rng: () => number = Math.random): BotRound[] {
-  return targets.slice(0, ROUNDS).map((target, i) => botShot(bot, target, ROUND_TIERS[i], clockMs, rng));
+/**
+ * Roll the bot's shots for a whole duel. `scale`: the region's distance multiplier, so bots miss
+ * by proportionally more on bigger maps (and score the same as on the US map).
+ */
+export function botRounds(bot: Bot, targets: City[], clockMs: number, rng: () => number = Math.random, scale = 1): BotRound[] {
+  return targets.slice(0, ROUNDS).map((target, i) => botShot(bot, target, ROUND_TIERS[i], clockMs, rng, scale));
 }
 
-export function botShot(bot: Bot, target: City, tier: Tier, clockMs: number, rng: () => number): BotRound {
+export function botShot(bot: Bot, target: City, tier: Tier, clockMs: number, rng: () => number, scale = 1): BotRound {
   const s = BOT_SKILLS[bot.skill];
   if (rng() < s.timeoutChance) return { result: timedOutResult(target), firedMs: null };
-  const miles = s.missMiles * TIER_MISS[tier] * Math.exp(s.spread * gaussian(rng));
+  const miles = s.missMiles * scale * TIER_MISS[tier] * Math.exp(s.spread * gaussian(rng));
   const [lat, lon] = destination(target.lat, target.lon, rng() * 360, miles);
-  const result = scoreGuess(target, shotCity(lat, lon));
+  const result = scoreGuess(target, shotCity(lat, lon), scale);
   const firedMs = Math.min(clockMs - 400, Math.max(2200, s.shotSeconds * 1000 * Math.exp(0.3 * gaussian(rng))));
   const bonus = speedBonus(result.score, firedMs, clockMs);
   if (bonus) result.bonus = bonus;
